@@ -1,0 +1,37 @@
+---
+/**
+ * Contenedor con el fondo translúcido y borde suave del sitio (tarjetas, cajas).
+ *
+ * tone:    default (más presente) | subtle (secundario, dentro de secciones densas).
+ * radius:  2xl (tarjetas) | 3xl (bloques grandes).
+ * as:      etiqueta HTML; el resto de atributos (href, data-*, aria-*) pasan tal cual.
+ */
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+type Props<T extends HTMLTag = 'div'> = Omit<HTMLAttributes<T>, 'class'> & {
+	as?: T;
+	tone?: 'default' | 'subtle';
+	radius?: '2xl' | '3xl';
+	/** Resalta el borde al pasar el mouse (tarjetas enlazadas). */
+	interactive?: boolean;
+	class?: string;
+};
+
+const { as: Tag = 'div', tone = 'default', radius = '2xl', interactive = false, class: className, ...rest } = Astro.props;
+
+const tones = {
+	default: 'bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30 border border-outline-light/20 dark:border-outline-dark/30',
+	subtle: 'bg-surfaceContainer-light/30 dark:bg-surfaceContainer-dark/20 border border-outline-light/15 dark:border-outline-dark/25',
+};
+---
+
+<Tag
+	{...rest}
+	class:list={[
+		radius === '3xl' ? 'rounded-3xl' : 'rounded-2xl',
+		tones[tone],
+		interactive && 'transition-colors hover:border-secondary-light/50 hover:dark:border-secondary-dark/50',
+		className,
+	]}>
+	<slot />
+</Tag>

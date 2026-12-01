@@ -1,0 +1,15 @@
+---
+/** Texto corto en mayúsculas sobre un título o grupo ("Stack principal", "Retail"). */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'p'>, 'class'> {
+	as?: 'p' | 'span' | 'h3' | 'h4';
+	class?: string;
+}
+
+const { as: Tag = 'p', class: className, ...rest } = Astro.props;
+---
+
+<Tag {...rest} class:list={['text-xs font-medium tracking-[0.12em] uppercase text-primary-light dark:text-primary-dark', className]}>
+	<slot />
+</Tag>

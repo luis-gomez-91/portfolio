@@ -16,7 +16,11 @@ technologies: [
 kind: "laboral"
 areas: ["mobile"]
 images: [
-    
+  "/static/projects/itb-nominas/1.webp",
+  "/static/projects/itb-nominas/2.webp",
+  "/static/projects/itb-nominas/3.webp",
+  "/static/projects/itb-nominas/4.webp",
+  "/static/projects/itb-nominas/5.webp",
 ]
 previewLink: "https://play.google.com/store/apps/details?id=org.itb.nominas&hl=es_EC"
 githubLink: "https://github.com/luis-gomez-91/itb-sga"

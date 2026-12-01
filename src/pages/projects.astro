@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectItem from '../components/ProjectItem.astro';
-import { FILTERS, LEGACY_FILTERS, getProjectGroups, groupFilters } from '../lib/projects';
+import SegmentedControl from '../components/ui/SegmentedControl.astro';
+import { FILTERS, LEGACY_FILTERS, getProjectGroups, groupFilters, searchText } from '../lib/projects';
 
 const groups = await getProjectGroups();
-const cards = groups.map((group) => ({ group, filters: groupFilters(group) }));
+const cards = groups.map((group) => ({ group, filters: groupFilters(group), search: searchText(group) }));
 
 // Solo se muestran filtros con al menos un proyecto.
 const tabs = [
@@ -20,77 +21,70 @@ const filterConfig = { valid: tabs.map((t) => t.id), legacy: LEGACY_FILTERS };
 		<section class="w-full max-w-6xl flex flex-col items-center gap-8">
 			<h1 class="sr-only">Proyectos</h1>
 
-			<div
-				class="filter-tabs w-full flex flex-nowrap md:flex-wrap justify-start md:justify-center gap-2
-				       overflow-x-auto overscroll-x-contain touch-pan-x
-				       -mx-6 px-6 md:mx-0 md:px-0"
-				role="group"
-				aria-label="Filtrar proyectos"
-				data-config={JSON.stringify(filterConfig)}>
-				{tabs.map((tab, i) => (
-					<button
-						type="button"
-						class:list={[
-							'filter-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium',
-							'text-outline-light dark:text-outline-dark border border-outline-light/40 dark:border-outline-dark/40',
-							'hover:text-onSurface-light hover:dark:text-onSurface-dark',
-							'hover:bg-secondary-light/20 hover:dark:bg-secondary-dark/20 hover:border-secondary-light hover:dark:border-secondary-dark',
-							'transition-colors duration-200 cursor-pointer',
-							i === 0 && 'filter-tab-active',
-						]}
-						data-filter={tab.id}
-						aria-pressed={i === 0 ? 'true' : 'false'}>
-						<span>{tab.label}</span>
-						<span class="filter-count text-xs tabular-nums opacity-70">{tab.count}</span>
-					</button>
-				))}
-			</div>
+			<SegmentedControl
+				ariaLabel="Filtrar proyectos"
+				scrollable
+				class="filter-tabs"
+				data-config={JSON.stringify(filterConfig)}
+				search={{ label: 'Buscar proyectos por nombre o tecnología', placeholder: 'Buscar por nombre o tecnología…' }}
+				items={tabs.map((t) => ({ label: t.label, value: t.id, count: t.count, neutral: t.id === 'all' }))} />
 
 			<p id="projects-status" class="sr-only" role="status" aria-live="polite"></p>
 
 			<div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
-				{cards.map(({ group, filters }) => (
-					<article class="project-card" data-filters={filters.join(' ')}>
+				{cards.map(({ group, filters, search }) => (
+					<article class="project-card" data-filters={filters.join(' ')} data-search={search}>
 						<ProjectItem group={group} />
 					</article>
 				))}
 			</div>
-			<p id="projects-empty" class="hidden text-center text-sm text-outline-light dark:text-outline-dark py-12">
-				No hay proyectos en esta categoría.
-			</p>
+			<p id="projects-empty" class="hidden text-center text-sm text-outline-light dark:text-outline-dark py-12"></p>
 		</section>
 	</main>
 </Layout>
 
 <script>
+	import { normalizeSearch, searchTokens } from '../lib/search';
+
 	document.addEventListener('astro:page-load', () => {
 		const STORAGE_KEY = 'projects-filter';
-		const bar = document.querySelector<HTMLElement>('.filter-tabs');
-		if (!bar) return;
+		const root = document.querySelector<HTMLElement>('.filter-tabs');
+		const bar = root?.querySelector<HTMLElement>('[data-segmented]');
+		if (!root || !bar) return;
 
 		const { valid, legacy } = JSON.parse(bar.dataset.config || '{}') as { valid: string[]; legacy: Record<string, string> };
-		const tabs = bar.querySelectorAll<HTMLButtonElement>('.filter-tab');
+		const tabs = bar.querySelectorAll<HTMLButtonElement>('[data-segment]');
 		const cards = document.querySelectorAll<HTMLElement>('.project-card');
 		const empty = document.getElementById('projects-empty');
 		const status = document.getElementById('projects-status');
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		// Estado: filtro por área + texto de búsqueda. Ambos se combinan.
+		let filter = 'all';
+		let query = '';
 
 		const normalize = (f: string | null) => {
 			const id = f ? legacy[f] ?? f : 'all';
 			return valid.includes(id) ? id : 'all';
 		};
 
-		const applyFilter = (filter: string | null, animate = true) => {
-			const active = normalize(filter);
-			let label = '';
+		const enter = (card: HTMLElement, i: number) => {
+			card.classList.remove('card-enter');
+			void card.offsetWidth;
+			card.style.setProperty('--enter-i', String(i));
+			card.classList.add('card-enter');
+		};
 
+		/** animateAll: al cambiar de filtro entran todas; al escribir, solo las que reaparecen. */
+		const render = (animateAll: boolean, animate = true) => {
+			const tokens = searchTokens(query);
+			let label = '';
 			tabs.forEach((tab) => {
-				const isActive = tab.dataset.filter === active;
-				tab.classList.toggle('filter-tab-active', isActive);
+				const isActive = tab.dataset.value === filter;
 				tab.setAttribute('aria-pressed', String(isActive));
 				if (isActive) {
-					label = tab.querySelector('span')?.textContent ?? '';
-					if (animate && window.matchMedia('(max-width: 767px)').matches) {
+					label = tab.querySelector('.segment-label')?.textContent ?? '';
+					if (animateAll && animate && window.matchMedia('(max-width: 767px)').matches) {
 						tab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 					}
 				}
@@ -98,72 +92,81 @@ const filterConfig = { valid: tabs.map((t) => t.id), legacy: LEGACY_FILTERS };
 
 			let visible = 0;
 			cards.forEach((card) => {
-				const show = active === 'all' || (card.dataset.filters || '').split(' ').includes(active);
+				const inFilter = filter === 'all' || (card.dataset.filters || '').split(' ').includes(filter);
+				const text = card.dataset.search || '';
+				const show = inFilter && tokens.every((t) => text.includes(t));
+				const wasHidden = card.classList.contains('hidden');
 				card.classList.toggle('hidden', !show);
+
+				// Resalta las tecnologías que coinciden con la búsqueda.
+				card.querySelectorAll<HTMLElement>('[data-tech]').forEach((tag) => {
+					const tech = normalizeSearch(tag.dataset.tech || '');
+					tag.classList.toggle('tech-match', tokens.length > 0 && tokens.some((t) => tech.includes(t)));
+				});
+
 				if (show) {
+					if (animate && !reduceMotion && (animateAll || wasHidden)) enter(card, visible);
 					visible++;
-					if (animate && !reduceMotion) {
-						card.classList.remove('card-enter');
-						void card.offsetWidth;
-						card.style.setProperty('--enter-i', String(visible - 1));
-						card.classList.add('card-enter');
-					}
 				}
 			});
 
-			empty?.classList.toggle('hidden', visible > 0);
-			if (status) status.textContent = `${visible} proyectos en ${label}`;
+			const q = query.trim();
+			if (empty) {
+				empty.classList.toggle('hidden', visible > 0);
+				empty.textContent = q
+					? `Nada con “${q}”${filter !== 'all' ? ` en ${label}` : ''} todavía.`
+					: 'No hay proyectos en esta categoría.';
+			}
+			if (status) status.textContent = `${visible} proyectos${q ? ` para “${q}”` : ''} en ${label}`;
 
 			try {
-				sessionStorage.setItem(STORAGE_KEY, active);
+				sessionStorage.setItem(STORAGE_KEY, filter);
 			} catch {}
 
 			const url = new URL(window.location.href);
-			if (active === 'all') url.searchParams.delete('filter');
-			else url.searchParams.set('filter', active);
+			if (filter === 'all') url.searchParams.delete('filter');
+			else url.searchParams.set('filter', filter);
+			if (q) url.searchParams.set('q', q);
+			else url.searchParams.delete('q');
 			history.replaceState(history.state, '', url);
 		};
 
-		tabs.forEach((tab) => {
-			if (tab.dataset.filterBound) return;
-			tab.dataset.filterBound = '1';
-			tab.addEventListener('click', () => applyFilter(tab.dataset.filter ?? 'all'));
-		});
+		if (!bar.dataset.filterBound) {
+			bar.dataset.filterBound = '1';
+			bar.addEventListener('segment-change', (e) => {
+				filter = normalize((e as CustomEvent<{ value?: string }>).detail.value ?? 'all');
+				render(true);
+			});
+			root.addEventListener('segment-search', (e) => {
+				query = (e as CustomEvent<{ query: string }>).detail.query ?? '';
+				render(false);
+			});
+		}
 
-		const fromUrl = new URLSearchParams(window.location.search).get('filter');
+		const params = new URLSearchParams(window.location.search);
 		let fromStorage: string | null = null;
 		try {
 			fromStorage = sessionStorage.getItem(STORAGE_KEY);
 		} catch {}
 
-		applyFilter(fromUrl || fromStorage, false);
+		filter = normalize(params.get('filter') || fromStorage);
+		query = params.get('q') ?? '';
+		render(false, false);
+		// Búsqueda compartida por URL: abre el buscador con el texto.
+		// (un frame después: el componente registra sus listeners en el mismo page-load).
+		if (query) requestAnimationFrame(() => root.dispatchEvent(new CustomEvent('segment-search-set', { detail: { query } })));
 	});
 </script>
 
 <style>
-	.filter-tabs {
-		-webkit-overflow-scrolling: touch;
-		scrollbar-width: none;
+	/* Tecnología que coincide con la búsqueda. */
+	:global(.tech-match) {
+		/* Solo contorno: sin cambiar el ancho, para que nada salte al escribir. */
+		outline: 1.5px solid #415f91;
+		outline-offset: 1px;
 	}
-	.filter-tabs::-webkit-scrollbar {
-		display: none;
-	}
-
-	@media (min-width: 768px) {
-		.filter-tabs {
-			overflow-x: visible;
-		}
-	}
-
-	.filter-tab-active {
-		background-color: #565f71 !important;
-		color: #dae2f9 !important;
-		border-color: transparent !important;
-	}
-	:global(html.dark) .filter-tab-active {
-		background-color: #bec6dc !important;
-		color: #3e4759 !important;
-		border-color: transparent !important;
+	:global(html.dark .tech-match) {
+		outline-color: #aac7ff;
 	}
 
 	.card-enter {

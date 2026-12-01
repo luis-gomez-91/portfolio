@@ -2,18 +2,20 @@
 import { Icon } from 'astro-icon/components'
 import SkillItem from './SkillsItem.astro'
 import Title from './Title.astro'
+import Surface from './ui/Surface.astro'
+import Eyebrow from './ui/Eyebrow.astro'
 import { brandColor } from '../lib/brand'
 
 // Lo que uso a diario y defiendo en una entrevista.
 const core = [
-    { name: 'Python', icon: 'simple-icons:python', detail: 'Django · FastAPI · Flask' },
-    { name: 'PostgreSQL', icon: 'simple-icons:postgresql', detail: 'Modelado, SQLAlchemy, Redis' },
-    { name: 'React · Astro', icon: 'simple-icons:react', detail: 'Next.js · SvelteKit · Tailwind' },
-    { name: 'TypeScript', icon: 'simple-icons:typescript', detail: 'NestJS · Frontend tipado' },
-    { name: 'Kotlin Multiplatform', icon: 'simple-icons:kotlin', detail: 'Android e iOS · Compose' },
-    { name: 'LangChain', icon: 'simple-icons:langchain', detail: 'LangGraph · RAG · Agentes' },
-    { name: 'Docker', icon: 'simple-icons:docker', detail: 'Dokploy · Railway · Vercel' },
-    { name: 'VTEX IO', icon: 'simple-icons:vtex', detail: 'Integraciones SAP · e‑commerce' },
+    { name: 'NestJS', icon: 'simple-icons:nestjs', detail: 'TypeScript · Prisma · REST' },
+    { name: 'Next.js · React', icon: 'simple-icons:nextdotjs', detail: 'SSR · shadcn/ui · Tailwind' },
+    { name: 'SvelteKit · Astro', icon: 'simple-icons:svelte', detail: 'Sitios rápidos · Tailwind' },
+    { name: 'React Native', icon: 'simple-icons:react', detail: 'Expo · Android e iOS' },
+    { name: 'PostgreSQL', icon: 'simple-icons:postgresql', detail: 'Prisma · pgvector · Redis' },
+    { name: 'LangGraph', icon: 'simple-icons:langgraph', detail: 'Agentes · RAG · Voz con IA' },
+    { name: 'Docker', icon: 'simple-icons:docker', detail: 'Dokploy · VPS · CI/CD' },
+    { name: 'VTEX IO', icon: 'simple-icons:vtex', detail: 'E‑commerce · SAP' },
 ]
 
 // Todo lo demás, sin niveles: chips agrupados por área.
@@ -22,9 +24,12 @@ const groups = [
         title: 'Backend',
         icon: 'ph:database',
         items: [
+            { name: 'Python', icon: 'simple-icons:python' },
             { name: 'Django REST Framework', icon: 'simple-icons:django' },
-            { name: 'NestJS', icon: 'simple-icons:nestjs' },
-            { name: 'Prisma', icon: 'simple-icons:prisma' },
+            { name: 'FastAPI', icon: 'simple-icons:fastapi' },
+            { name: 'SQLAlchemy + Alembic', icon: 'simple-icons:sqlalchemy' },
+            { name: 'Fastify', icon: 'simple-icons:fastify' },
+            { name: 'BullMQ', icon: 'ph:queue' },
             { name: 'PHP', icon: 'simple-icons:php' },
             { name: 'MySQL', icon: 'simple-icons:mysql' },
             { name: 'Redis', icon: 'simple-icons:redis' },
@@ -36,25 +41,23 @@ const groups = [
         title: 'Frontend',
         icon: 'ph:browser',
         items: [
-            { name: 'Next.js', icon: 'simple-icons:nextdotjs' },
-            { name: 'Svelte', icon: 'simple-icons:svelte' },
-            { name: 'SvelteKit', icon: 'simple-icons:svelte' },
-            { name: 'Tailwind', icon: 'simple-icons:tailwindcss' },
+            { name: 'TypeScript', icon: 'simple-icons:typescript' },
             { name: 'shadcn/ui', icon: 'simple-icons:shadcnui' },
-            { name: 'Bootstrap', icon: 'simple-icons:bootstrap' },
-            { name: 'jQuery', icon: 'simple-icons:jquery' },
+            { name: 'GSAP', icon: 'simple-icons:greensock' },
         ],
     },
     {
         title: 'Móvil',
         icon: 'ph:device-mobile',
         items: [
+            { name: 'React Native', icon: 'simple-icons:react' },
+            { name: 'Expo', icon: 'simple-icons:expo' },
+            { name: 'Kotlin Multiplatform', icon: 'simple-icons:kotlin' },
             { name: 'Jetpack Compose', icon: 'simple-icons:jetpackcompose' },
             { name: 'Ktor', icon: 'simple-icons:ktor' },
             { name: 'Koin', icon: 'simple-icons:kotlin' },
-            { name: 'React Native', icon: 'simple-icons:react' },
-            { name: 'Expo', icon: 'simple-icons:expo' },
             { name: 'Play Console', icon: 'simple-icons:googleplay' },
+            { name: 'App Store', icon: 'simple-icons:appstore' },
             { name: 'Xcode', icon: 'simple-icons:xcode' },
         ],
     },
@@ -62,13 +65,30 @@ const groups = [
         title: 'IA',
         icon: 'ph:sparkle',
         items: [
+            // Orquestación
             { name: 'LangGraph', icon: 'simple-icons:langgraph' },
+            { name: 'LangChain', icon: 'simple-icons:langchain' },
             { name: 'RAG', icon: 'ph:files' },
+            // Modelos
+            { name: 'Claude (API)', icon: 'simple-icons:claude' },
             { name: 'OpenAI', icon: 'simple-icons:openai' },
             { name: 'Gemini', icon: 'simple-icons:googlegemini' },
-            { name: 'Claude', icon: 'simple-icons:claude' },
+            { name: 'Gemini Live', icon: 'simple-icons:googlegemini' },
             { name: 'Kimi', icon: 'simple-icons:kimi' },
             { name: 'MiniMax', icon: 'simple-icons:minimax' },
+            // Herramientas de desarrollo con IA
+            { name: 'Claude Code', icon: 'simple-icons:claude' },
+            { name: 'Cursor', icon: 'simple-icons:cursor' },
+        ],
+    },
+    {
+        title: 'Voz y telefonía',
+        icon: 'ph:phone-call',
+        items: [
+            { name: 'FreeSWITCH', icon: 'ph:phone' },
+            { name: 'Troncales SIP', icon: 'ph:phone-transfer' },
+            { name: 'WhatsApp Calling', icon: 'simple-icons:whatsapp' },
+            { name: 'Agentes de voz con IA', icon: 'ph:waveform' },
         ],
     },
     {
@@ -77,10 +97,13 @@ const groups = [
         items: [
             { name: 'VPS Linux', icon: 'simple-icons:linux' },
             { name: 'Dokploy', icon: 'ph:rocket-launch' },
+            { name: 'Nginx', icon: 'simple-icons:nginx' },
+            { name: 'Turborepo', icon: 'simple-icons:turborepo' },
             { name: 'GitHub Actions', icon: 'simple-icons:githubactions' },
             { name: 'Grafana', icon: 'simple-icons:grafana' },
             { name: 'VictoriaMetrics', icon: 'simple-icons:victoriametrics' },
             { name: 'Uptime Kuma', icon: 'simple-icons:uptimekuma' },
+            { name: 'Sentry', icon: 'simple-icons:sentry' },
             { name: 'Cloudflare DNS', icon: 'simple-icons:cloudflare' },
             { name: 'Cloudflare R2', icon: 'simple-icons:cloudflare' },
             { name: 'Railway', icon: 'simple-icons:railway' },
@@ -89,14 +112,19 @@ const groups = [
         ],
     },
     {
-        title: 'Servicios y pagos',
-        icon: 'ph:credit-card',
+        title: 'Servicios',
+        icon: 'ph:plugs-connected',
         items: [
+            { name: 'WhatsApp Business API', icon: 'simple-icons:whatsapp' },
+            { name: 'SendGrid', icon: 'simple-icons:sendgrid' },
+            { name: 'Resend', icon: 'simple-icons:resend' },
             { name: 'Paddle', icon: 'simple-icons:paddle' },
+            { name: 'Payoneer', icon: 'simple-icons:payoneer' },
             { name: 'PayPhone', icon: 'ph:credit-card' },
             { name: 'Nuvei', icon: 'ph:credit-card' },
             { name: 'Supabase', icon: 'simple-icons:supabase' },
             { name: 'Cloudinary', icon: 'simple-icons:cloudinary' },
+            { name: 'Amazon S3', icon: 'simple-icons:amazons3' },
             { name: 'iReport', icon: 'ph:file-pdf' },
         ],
     },
@@ -108,16 +136,12 @@ const groups = [
         <Title label="Habilidades" subtitle="El stack con el que construyo a diario y lo que sumo según el proyecto." />
 
         <div class="flex flex-col gap-4">
-            <h3 class="text-xs font-medium tracking-[0.12em] uppercase text-primary-light dark:text-primary-dark">
-                Stack principal
-            </h3>
+            <Eyebrow as="h3">Stack principal</Eyebrow>
             <ul class="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                 {core.map((s) => {
                     const color = brandColor(s.icon)
                     return (
-                        <li class="flex items-center gap-3 p-4 rounded-2xl
-                                   bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-                                   border border-outline-light/20 dark:border-outline-dark/30">
+                        <Surface as="li" class="flex items-center gap-3 p-4">
                             <span class="shrink-0 w-10 h-10 rounded-xl
                                          bg-surfaceContainer-light dark:bg-[#e8eaf0] text-[#1d2433]
                                          flex items-center justify-center">
@@ -127,22 +151,17 @@ const groups = [
                                 <p class="text-sm font-semibold text-onSurface-light dark:text-onSurface-dark">{s.name}</p>
                                 <p class="text-xs text-outline-light dark:text-outline-dark leading-snug">{s.detail}</p>
                             </div>
-                        </li>
+                        </Surface>
                     )
                 })}
             </ul>
         </div>
 
         <div class="flex flex-col gap-4">
-            <h3 class="text-xs font-medium tracking-[0.12em] uppercase text-primary-light dark:text-primary-dark">
-                También trabajo con
-            </h3>
+            <Eyebrow as="h3">También trabajo con</Eyebrow>
             <div class="stagger grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                 {groups.map((g, i) => (
-                    <div class={`flex flex-col gap-3 p-5 rounded-2xl
-                                bg-surfaceContainer-light/30 dark:bg-surfaceContainer-dark/20
-                                border border-outline-light/15 dark:border-outline-dark/25
-                                ${i === groups.length - 1 && groups.length % 2 === 1 ? 'md:col-span-2' : ''}`}>
+                    <Surface tone="subtle" class:list={['flex flex-col gap-3 p-5', i === groups.length - 1 && groups.length % 2 === 1 && 'md:col-span-2']}>
                         <h4 class="flex items-center gap-2 text-sm font-semibold text-onSurface-light dark:text-onSurface-dark">
                             <Icon name={g.icon} class="w-4 h-4 text-secondary-light dark:text-secondary-dark" aria-hidden="true" />
                             {g.title}
@@ -150,7 +169,7 @@ const groups = [
                         <ul class="flex flex-wrap gap-2">
                             {g.items.map((item) => <SkillItem name={item.name} icon={item.icon} />)}
                         </ul>
-                    </div>
+                    </Surface>
                 ))}
             </div>
         </div>

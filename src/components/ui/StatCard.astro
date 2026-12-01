@@ -1,0 +1,38 @@
+---
+/**
+ * Dato destacado: el valor manda, la etiqueta y la nota acompañan.
+ * El valor va en el slot (permite contadores animados u otro marcado).
+ */
+import { Icon } from 'astro-icon/components';
+import Surface from './Surface.astro';
+
+interface Props {
+	label: string;
+	/** Nombre Iconify. */
+	icon?: string;
+	note?: string;
+	class?: string;
+}
+
+const { label, icon, note, class: className } = Astro.props;
+---
+
+<Surface
+	class:list={[
+		'flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 items-center text-center sm:text-left p-3 sm:p-5',
+		className,
+	]}>
+	{icon && (
+		<span class="hidden sm:flex shrink-0 w-11 h-11 rounded-xl items-center justify-center
+		             bg-secondaryContainer-light dark:bg-secondaryContainer-dark text-secondary-light dark:text-secondary-dark">
+			<Icon name={icon} class="w-6 h-6" aria-hidden="true" />
+		</span>
+	)}
+	<div class="min-w-0 flex flex-col">
+		<p class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.08em] text-outline-light dark:text-outline-dark">{label}</p>
+		<p class="font-suse font-bold text-lg sm:text-2xl leading-tight text-onSurface-light dark:text-onSurface-dark tabular-nums">
+			<slot />
+		</p>
+		{note && <p class="text-[11px] sm:text-xs text-outline-light dark:text-outline-dark leading-snug">{note}</p>}
+	</div>
+</Surface>

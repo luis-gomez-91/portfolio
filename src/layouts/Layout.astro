@@ -11,7 +11,7 @@ interface Props {
 	type?: 'website' | 'article';
 }
 
-const DEFAULT_DESCRIPTION = 'Luis Gómez - Full-Stack & AI Engineer. Portafolio con proyectos web, APIs y apps móviles. Django, Nestjs, Nextjs, Sveltkit, Astro, Kotlin, Kotlin Multiplatform.';
+const DEFAULT_DESCRIPTION = 'Luis Gómez - Full-Stack & AI Engineer, fundador de Flow Solutions. Proyectos web, APIs, apps móviles y agentes de IA con NestJS, Next.js, SvelteKit, Astro, React Native, LangGraph y VTEX IO.';
 const { title, description = DEFAULT_DESCRIPTION, image = '/static/nerd.webp', type = 'website' } = Astro.props;
 // Las redes necesitan URLs absolutas: solo se pueden armar si `site` está en astro.config.mjs.
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
@@ -195,6 +195,41 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 		}
 	}
 
+	/* ---------- Animaciones ligadas al scroll (CSS nativo) ----------
+	   Solo en navegadores que las soportan y sin "reducir movimiento".
+	   En el resto, todo queda estático y legible. */
+	@supports (animation-timeline: scroll()) {
+		@media (prefers-reduced-motion: no-preference) {
+			/* Parallax de imágenes: la imagen se desplaza más lento que la tarjeta.
+			   Usa `translate`/`scale` (no `transform`) para convivir con el zoom del hover. */
+			[data-parallax] {
+				scale: 1.14;
+				animation: img-parallax linear both;
+				animation-timeline: view(block);
+			}
+
+			/* El contenido del hero se desvanece y se aleja al salir de pantalla. */
+			[data-scroll-exit] {
+				animation: scroll-exit linear both;
+				animation-timeline: view(block);
+				animation-range: exit 0% exit 80%;
+			}
+		}
+	}
+
+	@keyframes img-parallax {
+		from { translate: 0 -6%; }
+		to { translate: 0 6%; }
+	}
+	@keyframes scroll-exit {
+		to {
+			opacity: 0;
+			translate: 0 -12vh;
+			scale: 0.94;
+			filter: blur(4px);
+		}
+	}
+
 	/* Origen del proyecto: personal, freelance o laboral. */
 	.kind-dot {
 		display: inline-block;
@@ -213,6 +248,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 <style>
 	html {
 		scroll-behavior: smooth;
+		/* Compensa la barra de navegación fija al saltar a una sección. */
+		scroll-padding-top: 4.5rem;
 	}
 
 	.fast-scroll {

@@ -18,6 +18,12 @@ technologies: [
 kind: "laboral"
 areas: ["mobile"]
 images: [
+  "/static/projects/itb-sga/1.webp",
+  "/static/projects/itb-sga/2.webp",
+  "/static/projects/itb-sga/3.webp",
+  "/static/projects/itb-sga/4.webp",
+  "/static/projects/itb-sga/5.webp",
+  "/static/projects/itb-sga/6.webp",
 ]
 previewLink: "https://play.google.com/store/apps/details?id=org.itb.sga&hl=es_EC&pli=1"
 githubLink: "https://github.com/luis-gomez-91/app-ITB-KMM"

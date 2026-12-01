@@ -2,6 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { Icon } from 'astro-icon/components';
+import Button from '../components/ui/Button.astro';
+import Surface from '../components/ui/Surface.astro';
+import Tag from '../components/ui/Tag.astro';
+import SegmentedControl from '../components/ui/SegmentedControl.astro';
 import { demoLink, findGroup, getProjectGroups, groupTechnologies, metaLine, placeholderHue, placeholderIcon } from '../lib/projects';
 
 export async function getStaticPaths() {
@@ -62,30 +66,13 @@ const layout = {
           <p class="text-xs font-medium uppercase tracking-wide text-outline-light dark:text-outline-dark">
             {group.title} · {parts.length} piezas
           </p>
-          <div class="part-switch inline-flex flex-wrap gap-1 p-1 w-fit rounded-full bg-surfaceContainer-light/70 dark:bg-surfaceContainer-dark/50 border border-outline-light/20 dark:border-outline-dark/30">
-            {parts.map((p) => {
-              const active = p.slug === slug;
-              return (
-                <a
-                  href={`/${p.slug}`}
-                  aria-current={active ? 'page' : undefined}
-                  class:list={[
-                    'px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-200',
-                    active
-                      ? 'bg-secondary-light dark:bg-secondary-dark text-secondaryContainer-light dark:text-secondaryContainer-dark shadow-sm'
-                      : 'text-outline-light dark:text-outline-dark hover:text-onSurface-light hover:dark:text-onSurface-dark',
-                  ]}>
-                  {p.data.part ?? p.data.title}
-                </a>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel={`Piezas de ${group.title}`}
+            items={parts.map((p) => ({ label: p.data.part ?? p.data.title, href: `/${p.slug}`, active: p.slug === slug }))} />
         </nav>
       )}
 
-      <article class="flex flex-col gap-6 p-6 md:p-8 rounded-2xl overflow-hidden
-                     bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-                     border border-outline-light/20 dark:border-outline-dark/30 shadow-sm">
+      <Surface as="article" class="flex flex-col gap-6 p-6 md:p-8 overflow-hidden shadow-sm">
         {shown.length > 0 ? (
           <div class="project-gallery -mx-6 -mt-6 md:-mx-8 md:-mt-8 mb-2" data-images={JSON.stringify(images)} data-title={title}>
             <div class:list={['grid gap-2 p-4 md:p-6 pt-4', layout.grid]}>
@@ -163,7 +150,7 @@ const layout = {
                   <dt class="text-xs font-medium uppercase tracking-wide text-outline-light dark:text-outline-dark sm:pt-1">{label}</dt>
                   <dd class="flex flex-wrap gap-1.5">
                     {items.map((tech) => (
-                      <span class="px-2 py-0.5 rounded-md text-xs bg-secondaryContainer-light dark:bg-secondaryContainer-dark text-secondary-light dark:text-secondary-dark">{tech}</span>
+                      <Tag>{tech}</Tag>
                     ))}
                   </dd>
                 </>
@@ -174,38 +161,26 @@ const layout = {
 
         {(demo || githubLink) && (
           <div class="flex flex-wrap gap-2 pt-4 border-t border-outline-light/10 dark:border-outline-dark/10">
-            {demo && (
-              <a href={previewLink} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-sm font-medium text-secondaryContainer-light dark:text-secondaryContainer-dark bg-secondary-light dark:bg-secondary-dark hover:bg-secondary-light/90 hover:dark:bg-secondary-dark/90 transition-all duration-200">
-                <Icon name={demo.icon} class="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>{demo.label}</span>
-                <span class="sr-only">(se abre en otra pestaña)</span>
-              </a>
-            )}
-            {githubLink && (
-              <a href={githubLink} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-sm font-medium text-secondary-light dark:text-secondary-dark bg-transparent border border-secondary-light/60 dark:border-secondary-dark/60 hover:bg-secondary-light/15 hover:dark:bg-secondary-dark/15 hover:border-secondary-light hover:dark:border-secondary-dark transition-all duration-200">
-                <Icon name="simple-icons:github" class="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>Ver código</span>
-                <span class="sr-only">(se abre en otra pestaña)</span>
-              </a>
-            )}
+            {demo && <Button variant="tonal" size="md" href={previewLink} external icon={demo.icon}>{demo.label}</Button>}
+            {githubLink && <Button variant="tonal-outline" size="md" href={githubLink} external icon="simple-icons:github">Ver código</Button>}
           </div>
         )}
 
         <div class="prose-project empty:hidden pt-6 border-t border-outline-light/10 dark:border-outline-dark/10 text-onSurface-light dark:text-onSurface-dark text-sm md:text-base leading-relaxed"><Content /></div>
-      </article>
+      </Surface>
 
       {groups.length > 1 && (
         <nav aria-label="Más proyectos" class="grid grid-cols-2 gap-3">
           {[{ g: prev, dir: 'prev' }, { g: next, dir: 'next' }].map(({ g, dir }) => (
-            <a href={`/${g.primary.slug}`}
-               class:list={['group flex flex-col gap-1 p-4 md:p-5 rounded-2xl border border-outline-light/20 dark:border-outline-dark/30 bg-surfaceContainer-light/30 dark:bg-surfaceContainer-dark/20 hover:border-secondary-light/50 hover:dark:border-secondary-dark/50 transition-colors', dir === 'next' && 'items-end text-right']}>
+            <Surface as="a" href={`/${g.primary.slug}`} tone="subtle" interactive
+               class:list={['group flex flex-col gap-1 p-4 md:p-5', dir === 'next' && 'items-end text-right']}>
               <span class="inline-flex items-center gap-1.5 text-xs text-outline-light dark:text-outline-dark">
                 {dir === 'prev' && <Icon name="ph:arrow-left" class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />}
                 {dir === 'prev' ? 'Anterior' : 'Siguiente'}
                 {dir === 'next' && <Icon name="ph:arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />}
               </span>
               <span class="text-sm md:text-base font-semibold text-onSurface-light dark:text-onSurface-dark line-clamp-2">{g.title}</span>
-            </a>
+            </Surface>
           ))}
         </nav>
       )}

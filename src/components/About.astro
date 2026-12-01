@@ -1,6 +1,8 @@
 ---
-import { Icon } from 'astro-icon/components'
 import Title from './Title.astro'
+import Surface from './ui/Surface.astro'
+import StatCard from './ui/StatCard.astro'
+import Eyebrow from './ui/Eyebrow.astro'
 import { getCollection } from 'astro:content'
 
 const allProjects = await getCollection('projects')
@@ -8,7 +10,7 @@ const allProjects = await getCollection('projects')
 const productCount = new Set(allProjects.map((p) => p.data.product ?? p.slug)).size
 
 const stats = [
-    { icon: 'ph:briefcase', label: 'Experiencia', value: 9, prefix: '+', suffix: ' años', note: 'Full‑Stack' },
+    { icon: 'ph:briefcase', label: 'Experiencia', value: 10, prefix: '+', suffix: ' años', note: 'Full‑Stack' },
     { icon: 'ph:stack', label: 'Productos', value: productCount, prefix: '+', suffix: '', note: 'Web · Móvil · IA' },
 ]
 
@@ -56,62 +58,25 @@ const timeline = [
                        border-4 border-surface-light dark:border-surface-dark shadow-md" />
             <div class="stagger grid grid-cols-3 gap-2.5 sm:gap-4 w-full flex-1">
                 {stats.map((s) => (
-                    <div
-                        class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3
-                               text-center sm:text-left items-center
-                               p-3 sm:p-5 rounded-2xl
-                               bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-                               border border-outline-light/20 dark:border-outline-dark/30">
-                        <Icon name={s.icon} class="w-6 h-6 sm:w-7 sm:h-7 text-secondary-light dark:text-secondary-dark shrink-0" aria-hidden="true" />
-                        <div class="min-w-0">
-                            <h3 class="text-sm sm:text-base font-semibold text-onSurface-light dark:text-onSurface-dark">
-                                {s.label}
-                            </h3>
-                            <p class="text-sm font-medium text-onSurface-light dark:text-onSurface-dark tabular-nums">
-                                {s.prefix}<span data-count-to={s.value}>{s.value}</span>{s.suffix}
-                            </p>
-                            <p class="text-[11px] sm:text-xs text-outline-light dark:text-outline-dark leading-snug">
-                                {s.note}
-                            </p>
-                        </div>
-                    </div>
+                    <StatCard label={s.label} icon={s.icon} note={s.note}>
+                        {s.prefix}<span data-count-to={s.value}>{s.value}</span>{s.suffix}
+                    </StatCard>
                 ))}
-                <div
-                    class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3
-                           text-center sm:text-left items-center
-                           p-3 sm:p-5 rounded-2xl
-                           bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-                           border border-outline-light/20 dark:border-outline-dark/30">
-                    <Icon name="ph:graduation-cap" class="w-6 h-6 sm:w-7 sm:h-7 text-secondary-light dark:text-secondary-dark shrink-0" aria-hidden="true" />
-                    <div class="min-w-0">
-                        <h3 class="text-sm sm:text-base font-semibold text-onSurface-light dark:text-onSurface-dark">
-                            Educación
-                        </h3>
-                        <p class="text-sm font-medium text-onSurface-light dark:text-onSurface-dark">Ing. Sistemas</p>
-                        <p class="text-[11px] sm:text-xs text-outline-light dark:text-outline-dark leading-snug">
-                            UPS · 2019
-                        </p>
-                    </div>
-                </div>
+                <StatCard label="Educación" icon="ph:graduation-cap" note="UPS · 2019">Ing. Sistemas</StatCard>
             </div>
             </div>
 
             <ol class="stagger relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
                 {timeline.map((item) => (
-                    <li
-                        class="relative flex gap-4 p-5 rounded-2xl
-                               bg-surfaceContainer-light/30 dark:bg-surfaceContainer-dark/20
-                               border border-outline-light/15 dark:border-outline-dark/25">
+                    <Surface as="li" tone="subtle" class="relative flex gap-4 p-5">
                         <span class="mt-1.5 w-2.5 h-2.5 shrink-0 rounded-full bg-primary-light dark:bg-primary-dark
                                      ring-4 ring-primary-light/15 dark:ring-primary-dark/20" aria-hidden="true"></span>
                         <div class="flex flex-col gap-1 min-w-0">
-                            <span class="text-[11px] font-medium tracking-[0.12em] uppercase text-primary-light dark:text-primary-dark">
-                                {item.area}
-                            </span>
+                            <Eyebrow as="span" class="text-[11px]">{item.area}</Eyebrow>
                             <h3 class="font-semibold text-onSurface-light dark:text-onSurface-dark">{item.title}</h3>
                             <p class="text-sm leading-relaxed text-outline-light dark:text-outline-dark">{item.text}</p>
                         </div>
-                    </li>
+                    </Surface>
                 ))}
             </ol>
 

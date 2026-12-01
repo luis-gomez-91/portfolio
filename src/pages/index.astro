@@ -5,6 +5,7 @@ import About from '../components/About.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
 import Title from '../components/Title.astro';
+import Surface from '../components/ui/Surface.astro';
 
 const principles = [
 	{
@@ -35,12 +36,9 @@ const principles = [
 
 		<section id="soft-skills" class="seccion flex flex-col justify-center items-center w-full max-w-5xl px-6 md:px-9 py-16 md:py-24 gap-10">
 			<Title label="Cómo trabajo" subtitle="Tres principios que aplico en cada proyecto, con un ejemplo de cada uno." />
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 w-full">
+			<div class="stagger grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 w-full">
 				{principles.map((p, i) => (
-					<article
-						class="flex flex-col gap-3 p-6 rounded-2xl
-							   bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-							   border border-outline-light/20 dark:border-outline-dark/30">
+					<Surface as="article" class="flex flex-col gap-3 p-6">
 						<span class="font-suse text-sm font-bold text-primary-light dark:text-primary-dark tabular-nums">
 							0{i + 1}
 						</span>
@@ -50,7 +48,7 @@ const principles = [
 								  text-sm text-onSurface-light dark:text-onSurface-dark">
 							{p.example}
 						</p>
-					</article>
+					</Surface>
 				))}
 			</div>
 		</section>

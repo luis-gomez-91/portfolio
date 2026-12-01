@@ -1,3 +1,4 @@
+import { normalizeSearch } from './search';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Project = CollectionEntry<'projects'>;
@@ -112,7 +113,8 @@ const TECH_CATEGORIES: { label: string; items: string[] }[] = [
 			'python-dotenv', 'Resend', 'WhatsApp Business API', 'Paddle', 'Payoneer', 'Cloudinary', 'S3',
 		],
 	},
-	{ label: 'IA', items: ['LangChain', 'LangGraph', 'RAG', 'pgvector', 'MiniMax', 'Gemini Embeddings'] },
+	{ label: 'IA', items: ['LangChain', 'LangGraph', 'RAG', 'pgvector', 'MiniMax', 'Gemini Embeddings', 'Gemini Live'] },
+	{ label: 'Voz y telefonía', items: ['FreeSWITCH', 'SIP', 'WhatsApp Calling'] },
 	{
 		label: 'Infraestructura',
 		items: ['Docker', 'Dockploy', 'Nginx', 'VPS', 'Vercel', 'Railway', 'Github Pages', 'Play Console', 'Xcode', 'Turborepo', 'Git & GitHub'],
@@ -189,4 +191,17 @@ export function placeholderHue(key: string) {
 	let h = 0;
 	for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 360;
 	return h;
+}
+
+/** Texto indexado para la búsqueda de /projects: nombre, piezas, descripción, stack y áreas. */
+export function searchText(group: ProjectGroup) {
+	return normalizeSearch(
+		[
+			group.title,
+			...group.parts.map((p) => `${p.data.title} ${p.data.part ?? ''} ${p.data.description}`),
+			...group.technologies,
+			...group.areas,
+			group.kind ? KIND_LABEL[group.kind] : '',
+		].join(' ')
+	);
 }

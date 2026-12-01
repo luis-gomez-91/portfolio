@@ -1,0 +1,27 @@
+---
+/**
+ * Etiqueta pequeña (tecnologías, contadores).
+ * variant: tonal (relleno) | outline (borde, p. ej. "+3").
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'class'> {
+	as?: 'span' | 'li';
+	variant?: 'tonal' | 'outline';
+	class?: string;
+}
+
+const { as: Tag = 'span', variant = 'tonal', class: className, ...rest } = Astro.props;
+---
+
+<Tag
+	{...rest}
+	class:list={[
+		'px-2 py-0.5 rounded-md text-xs',
+		variant === 'tonal'
+			? 'bg-secondaryContainer-light dark:bg-secondaryContainer-dark text-secondary-light dark:text-secondary-dark'
+			: 'border border-outline-light/30 dark:border-outline-dark/40 text-outline-light dark:text-outline-dark',
+		className,
+	]}>
+	<slot />
+</Tag>

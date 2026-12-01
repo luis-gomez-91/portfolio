@@ -23,17 +23,13 @@ const projects = (featured.length > 0 ? featured : groups).slice(0, 3);
 		</a>
 	</div>
 
-	<div class="stagger mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full max-w-6xl">
-		{
-			projects.map((group, index) => {
-				const large = index === 0;
-				return (
-					<div class={large ? 'md:col-span-2 lg:row-span-2' : ''}>
-						<ProjectItem large={large} group={group} />
-					</div>
-				);
-			})
-		}
+	<!-- Tres tarjetas iguales en una fila; en pantallas medianas, una columna acotada. -->
+	<div class="stagger mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 w-full max-w-xl lg:max-w-6xl">
+		{projects.map((group) => (
+			<div>
+				<ProjectItem group={group} />
+			</div>
+		))}
 	</div>
 </section>
 

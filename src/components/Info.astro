@@ -1,14 +1,14 @@
 ---
 import { Icon } from 'astro-icon/components'
-import IconItem from './IconItem.astro'
+import Button from './ui/Button.astro'
+import IconLink from './ui/IconLink.astro'
 
 const name = 'Luis Gómez'
-const roles = ['Full‑Stack Developer', 'Founder @ Flow Solutions Technology', 'AI & SaaS Architect']
 
 const heroTechs = [
-	'python', 'django', 'flask', 'fastapi', 'react', 'nextdotjs', 'svelte', 'nestjs',
-	'postgresql', 'redis', 'typescript', 'javascript', 'kotlin', 'docker', 'astro',
-	'tailwindcss', 'langchain',
+	'nestjs', 'nextdotjs', 'react', 'svelte', 'astro', 'typescript', 'prisma',
+	'postgresql', 'redis', 'docker', 'tailwindcss', 'langgraph', 'expo', 'vtex',
+	'python', 'kotlin',
 ]
 ---
 
@@ -25,7 +25,7 @@ const heroTechs = [
 		}
 	</div>
 
-	<div class="hero-layout relative z-10 w-full max-w-3xl mx-auto px-6 md:px-9 pt-24 md:pt-28 pb-16 md:pb-24
+	<div data-scroll-exit class="hero-layout relative z-10 w-full max-w-3xl mx-auto px-6 md:px-9 pt-24 md:pt-28 pb-16 md:pb-24
 				flex flex-col items-center text-center">
 		<p class="hero-badge inline-flex items-center gap-2 px-3 py-1.5 mb-5 rounded-full text-xs font-medium
 				  text-onSurface-light dark:text-onSurface-dark
@@ -37,9 +37,9 @@ const heroTechs = [
 			<span class="text-outline-light dark:text-outline-dark">Guayaquil, Ecuador<span class="hidden sm:inline"> · Remoto</span></span>
 		</p>
 
-		<p class="hero-kicker min-h-[1.25rem] text-xs sm:text-sm font-medium tracking-[0.1em] sm:tracking-[0.14em] uppercase whitespace-nowrap
+		<p class="hero-kicker text-xs sm:text-sm font-medium tracking-[0.1em] sm:tracking-[0.14em] uppercase
 				  text-primary-light dark:text-primary-dark">
-			<span id="hero-role" class="hero-role" data-roles={JSON.stringify(roles)}>{roles[0]}</span><span class="hero-caret" aria-hidden="true"></span>
+			Full‑Stack &amp; AI Engineer
 		</p>
 
 		<h1 class="hero-name font-suse font-bold leading-[0.95] tracking-tight
@@ -50,58 +50,44 @@ const heroTechs = [
 			))}
 		</h1>
 
-		<p class="hero-headline font-suse font-semibold text-lg md:text-xl
-				  text-tertiary-light dark:text-tertiary-dark max-w-md leading-snug mt-4">
-			+9 años construyendo sistemas para retail, educación y SaaS propios
-		</p>
-
-		<p class="hero-sub text-sm md:text-lg text-outline-light dark:text-outline-dark max-w-lg
-				  leading-relaxed mt-4">
+		<!-- Qué hago (propuesta) y por qué creerme (respaldo): dos niveles, no cuatro. -->
+		<p class="hero-headline font-suse font-semibold text-xl md:text-2xl
+				  text-tertiary-light dark:text-tertiary-dark max-w-xl leading-snug mt-5 text-balance">
 			Convierto procesos manuales en software que los equipos usan todos los días.
 		</p>
 
+		<p class="hero-proof flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-4
+				  text-sm md:text-base text-outline-light dark:text-outline-dark">
+			<span>+10 años en retail, educación y SaaS</span>
+			<span class="hidden sm:inline" aria-hidden="true">·</span>
+			<span>
+				Fundador de
+				<a
+					href="https://flow.ec"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="group inline-flex items-center gap-0.5 font-semibold
+						   text-onSurface-light dark:text-onSurface-dark
+						   underline underline-offset-4 decoration-outline-light/50 dark:decoration-outline-dark/50
+						   hover:text-primary-light dark:hover:text-primary-dark
+						   hover:decoration-primary-light dark:hover:decoration-primary-dark
+						   transition-colors duration-200">
+					Flow Solutions
+					<Icon name="ph:arrow-up-right-bold" class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+					<span class="sr-only">(flow.ec, se abre en otra pestaña)</span>
+				</a>
+			</span>
+		</p>
 
 		<div class="hero-cta flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto justify-center mt-8">
-			<a
-				href="#projects"
-				class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full
-					   text-white dark:text-[#0c1a33]
-					   bg-primary-light dark:bg-primary-dark
-					   hover:brightness-110
-					   transition-all duration-200 ease-out
-					   hover:scale-[1.03] active:scale-[0.98]
-					   shadow-md shadow-primary-light/25 dark:shadow-primary-dark/20">
-				<span>Ver proyectos</span>
-				<Icon name="ph:arrow-right-bold" class="w-[18px] h-[18px]" aria-hidden="true" />
-			</a>
-			<a
-				href="#contacts"
-				class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full
-					   text-primary-light dark:text-primary-dark
-					   bg-transparent border-2 border-primary-light/50 dark:border-primary-dark/50
-					   hover:bg-primary-light/10 dark:hover:bg-primary-dark/10
-					   hover:border-primary-light dark:hover:border-primary-dark
-					   transition-all duration-200 ease-out
-					   hover:scale-[1.03] active:scale-[0.98]">
-				Contactar
-			</a>
+			<Button variant="push" href="#projects" icon="ph:arrow-right-bold" iconPosition="end">Ver proyectos</Button>
+			<Button variant="outline" href="#contacts">Contactar</Button>
 		</div>
 
-		<div class="hero-meta flex flex-wrap items-center justify-center gap-x-5 gap-y-3 mt-8">
-			<a
-				href="/static/Luis_Gomez_Veloz_CV.pdf"
-				download="Luis-Gomez-CV.pdf"
-				class="text-sm text-outline-light dark:text-outline-dark
-					   hover:text-onSurface-light dark:hover:text-onSurface-dark
-					   underline underline-offset-4 decoration-outline-light/40 dark:decoration-outline-dark/40
-					   hover:decoration-onSurface-light dark:hover:decoration-onSurface-dark
-					   transition-colors duration-200">
-				Descargar CV
-			</a>
-			<div class="flex gap-5">
-				<IconItem href="https://github.com/luis-gomez-91" icon="simple-icons:github" label="GitHub" />
-				<IconItem href="https://www.linkedin.com/in/luisgomez1991/" icon="simple-icons:linkedin" label="LinkedIn" />
-			</div>
+		<div class="hero-meta flex flex-wrap items-center justify-center gap-x-6 gap-y-3 mt-8">
+			<IconLink href="/static/Luis_Gomez_Veloz_CV.pdf" download="Luis-Gomez-CV.pdf" icon="ph:file-arrow-down">Descargar CV</IconLink>
+			<IconLink href="https://github.com/luis-gomez-91" icon="simple-icons:github" external>GitHub</IconLink>
+			<IconLink href="https://www.linkedin.com/in/luisgomez1991/" icon="simple-icons:linkedin" external>LinkedIn</IconLink>
 		</div>
 	</div>
 </section>
@@ -112,25 +98,59 @@ const heroTechs = [
 		if (!container || container.dataset.bound === '1') return;
 		container.dataset.bound = '1';
 
-		const icons = Array.from(container.querySelectorAll('.hero-tech'));
+		// En pantallas angostas solo hay aire arriba y abajo: la mitad de íconos basta.
+		const narrow = window.matchMedia('(max-width: 767px)').matches;
+		const all = Array.from(container.querySelectorAll('.hero-tech'));
+		all.forEach((el, i) => { el.style.display = narrow && i % 2 ? 'none' : ''; });
+		const icons = all.filter((el) => el.style.display !== 'none');
 		if (!icons.length) return;
 
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const timers = [];
 
 		const MOVE_MS = 10000;
 		const SIZE = '2.2rem';
-		const OPACITY = '0.16';
+		// En móvil hay menos aire alrededor del texto: más tenues.
+		const OPACITY = window.matchMedia('(max-width: 767px)').matches ? 0.1 : 0.16;
 
 		const rand = (min, max) => min + Math.random() * (max - min);
 
-		/** Posiciones que priorizan bordes para no tapar el texto central. */
+		/* Zona del texto (en % del hero, con margen): ningún ícono aparece dentro
+		   y los que la cruzan en su recorrido se desvanecen. Se mide sobre los
+		   hijos reales del contenido, no sobre la columna completa. */
+		const content = container.parentElement?.querySelector('.hero-layout');
+		let zone = { l: 0, r: 0, t: 0, b: 0 };
+		function measureZone() {
+			const box = container.getBoundingClientRect();
+			if (!content || !box.width) return;
+			let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+			for (const child of content.children) {
+				const c = child.getBoundingClientRect();
+				l = Math.min(l, c.left); r = Math.max(r, c.right);
+				t = Math.min(t, c.top); b = Math.max(b, c.bottom);
+			}
+			const pad = 48; // px de aire: medio ícono + margen para terminar de desvanecerse
+			zone = {
+				l: ((l - pad - box.left) / box.width) * 100,
+				r: ((r + pad - box.left) / box.width) * 100,
+				t: ((t - pad - box.top) / box.height) * 100,
+				b: ((b + pad - box.top) / box.height) * 100,
+			};
+		}
+		measureZone();
+		const inZone = (p) => p.x > zone.l && p.x < zone.r && p.y > zone.t && p.y < zone.b;
+
+		/** Posiciones que priorizan bordes y nunca caen sobre el texto. */
 		function randomEdgePosition() {
-			const band = Math.random();
-			if (band < 0.25) return { x: rand(2, 96), y: rand(4, 22) }; // top
-			if (band < 0.5) return { x: rand(2, 96), y: rand(78, 94) }; // bottom
-			if (band < 0.75) return { x: rand(2, 16), y: rand(18, 82) }; // left
-			return { x: rand(84, 96), y: rand(18, 82) }; // right
+			let p;
+			for (let i = 0; i < 24; i++) {
+				const band = Math.random();
+				if (band < 0.25) p = { x: rand(2, 96), y: rand(4, 22) }; // top
+				else if (band < 0.5) p = { x: rand(2, 96), y: rand(78, 94) }; // bottom
+				else if (band < 0.75) p = { x: rand(2, 16), y: rand(18, 82) }; // left
+				else p = { x: rand(84, 96), y: rand(18, 82) }; // right
+				if (!inZone(p)) return p;
+			}
+			return p;
 		}
 
 		// Movimiento por cuadro (rAF): permite acelerar según la velocidad del mouse.
@@ -140,11 +160,11 @@ const heroTechs = [
 			const from = randomEdgePosition();
 			el.style.width = SIZE;
 			el.style.height = SIZE;
-			el.style.opacity = OPACITY;
+			el.style.opacity = String(OPACITY);
 			el.style.left = `${from.x}%`;
 			el.style.top = `${from.y}%`;
 			// Progreso inicial aleatorio para que no cambien de rumbo todos a la vez.
-			return { el, from, to: randomEdgePosition(), t: Math.random() };
+			return { el, from, to: randomEdgePosition(), t: Math.random(), op: OPACITY };
 		});
 
 		let boost = 0; // aceleración actual (suavizada)
@@ -173,10 +193,19 @@ const heroTechs = [
 				const y = it.from.y + (it.to.y - it.from.y) * it.t;
 				it.el.style.left = `${x}%`;
 				it.el.style.top = `${y}%`;
+				// Se desvanece mientras cruza la zona del texto.
+				const target = inZone({ x, y }) ? 0 : OPACITY;
+				it.op += (target - it.op) * (1 - Math.exp(-dt / 180));
+				it.el.style.opacity = it.op.toFixed(3);
 			});
 			raf = requestAnimationFrame(tick);
 		}
 		if (!reduceMotion) raf = requestAnimationFrame(tick);
+
+		// Cambios de tamaño o fuentes tardías: recalcular la zona del texto.
+		const zoneObserver = new ResizeObserver(measureZone);
+		zoneObserver.observe(container);
+		if (content) zoneObserver.observe(content);
 
 		// Velocidad del mouse dentro del hero → acelera los iconos.
 		const hero = container.closest('section');
@@ -217,39 +246,11 @@ const heroTechs = [
 			hero?.addEventListener('pointerleave', onHeroLeave);
 		}
 
-		// Rol rotativo con efecto de máquina de escribir.
-		const roleEl = document.getElementById('hero-role');
-		const roles = roleEl ? JSON.parse(roleEl.dataset.roles || '[]') : [];
-		if (roleEl && roles.length > 1 && !reduceMotion) {
-			let index = 0;
-			const typeNext = () => {
-				const current = roles[index];
-				index = (index + 1) % roles.length;
-				const next = roles[index];
-				let text = current;
-				const erase = () => {
-					text = text.slice(0, -1);
-					roleEl.textContent = text;
-					if (text.length) timers.push(window.setTimeout(erase, 45));
-					else timers.push(window.setTimeout(write, 200));
-				};
-				let i = 0;
-				const write = () => {
-					i++;
-					roleEl.textContent = next.slice(0, i);
-					if (i < next.length) timers.push(window.setTimeout(write, 80));
-					else timers.push(window.setTimeout(typeNext, 2400));
-				};
-				erase();
-			};
-			timers.push(window.setTimeout(typeNext, 2600));
-		}
-
 		document.addEventListener(
 			'astro:before-swap',
 			() => {
-				timers.forEach((id) => clearTimeout(id));
 				cancelAnimationFrame(raf);
+				zoneObserver.disconnect();
 				hero?.removeEventListener('pointermove', onHeroMove);
 				hero?.removeEventListener('pointerleave', onHeroLeave);
 				window.removeEventListener('pointermove', onMove);
@@ -318,24 +319,10 @@ const heroTechs = [
 		}
 	}
 
-	.hero-caret {
-		display: inline-block;
-		width: 2px;
-		height: 1em;
-		margin-left: 3px;
-		vertical-align: -0.15em;
-		background: currentColor;
-		animation: hero-caret 1s steps(1) infinite;
-	}
-
-	@keyframes hero-caret {
-		50% { opacity: 0; }
-	}
-
 	.hero-badge,
 	.hero-kicker,
 	.hero-headline,
-	.hero-sub,
+	.hero-proof,
 	.hero-cta,
 	.hero-meta {
 		animation: hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -343,7 +330,7 @@ const heroTechs = [
 
 	.hero-kicker { animation-delay: 0.05s; }
 	.hero-headline { animation-delay: 0.5s; }
-	.hero-sub { animation-delay: 0.6s; }
+	.hero-proof { animation-delay: 0.6s; }
 	.hero-cta { animation-delay: 0.7s; }
 	.hero-meta { animation-delay: 0.8s; }
 
@@ -382,10 +369,9 @@ const heroTechs = [
 		.hero-dot::after,
 		.hero-badge,
 			.hero-letter,
-		.hero-caret,
 		.hero-kicker,
 		.hero-headline,
-		.hero-sub,
+		.hero-proof,
 		.hero-cta,
 		.hero-meta {
 			animation: none !important;

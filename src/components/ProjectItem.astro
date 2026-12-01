@@ -1,16 +1,16 @@
 ---
 import { Icon } from 'astro-icon/components'
+import Button from './ui/Button.astro'
+import Tag from './ui/Tag.astro'
 import { demoLink, metaLine, placeholderHue, placeholderIcon, type ProjectGroup } from '../lib/projects'
 
 interface Props {
     group: ProjectGroup;
-    /** Tarjeta principal del bento: la imagen crece para llenar el alto. */
-    large?: boolean;
 }
 
 const MAX_TECH = 4;
 
-const { group, large = false } = Astro.props;
+const { group } = Astro.props;
 const { primary, parts, title, image, areas, technologies } = group;
 const { description, previewLink = '', githubLink = '' } = primary.data;
 const href = `/${primary.slug}`;
@@ -32,10 +32,7 @@ const hue = placeholderHue(group.key);
             hover:shadow-md
             focus-within:border-secondary-light/60 focus-within:dark:border-secondary-dark/60">
     <a href={href} class="block flex-1 flex flex-col min-h-0 focus:outline-none">
-        <div class:list={[
-            'relative w-full overflow-hidden bg-outline-light/10 dark:bg-outline-dark/10',
-            large ? 'aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[18rem]' : 'aspect-[16/10]',
-        ]}>
+        <div class="relative w-full aspect-[16/10] overflow-hidden bg-outline-light/10 dark:bg-outline-dark/10">
             {image ? (
                 <img
                     src={image}
@@ -45,7 +42,8 @@ const hue = placeholderHue(group.key);
                     loading="lazy"
                     decoding="async"
                     transition:name={`project-image-${primary.slug}`}
-                    class:list={['w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out', large && 'object-left-top']}>
+                    data-parallax
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
             ) : (
                 <div
                     class="project-placeholder w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center"
@@ -63,14 +61,14 @@ const hue = placeholderHue(group.key);
                 </span>
             )}
         </div>
-        <div class:list={['p-5 flex flex-col', !large && 'flex-1']}>
+        <div class="p-5 flex flex-col flex-1">
             {meta && (
                 <p class="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-tertiary-light dark:text-tertiary-dark">
                     {group.kind && <span class:list={['kind-dot', `kind-dot-${group.kind}`]} aria-hidden="true"></span>}
                     {meta}
                 </p>
             )}
-            <h3 transition:name={`project-title-${primary.slug}`} class:list={['text-onSurface-light dark:text-onSurface-dark font-semibold line-clamp-2', large ? 'text-xl md:text-2xl' : 'text-lg md:text-xl']}>
+            <h3 transition:name={`project-title-${primary.slug}`} class="text-lg md:text-xl text-onSurface-light dark:text-onSurface-dark font-semibold line-clamp-2">
                 {title}
             </h3>
             {multi && (
@@ -86,15 +84,10 @@ const hue = placeholderHue(group.key);
             {technologies.length > 0 && (
                 <ul class="flex flex-wrap gap-1.5 mt-3" aria-label="Tecnologías">
                     {technologies.slice(0, MAX_TECH).map((tech) => (
-                        <li class="px-2 py-0.5 rounded-md text-xs bg-secondaryContainer-light dark:bg-secondaryContainer-dark text-secondary-light dark:text-secondary-dark">
-                            {tech}
-                        </li>
+                        <Tag as="li" data-tech={tech}>{tech}</Tag>
                     ))}
                     {extraTech > 0 && (
-                        <li class="px-2 py-0.5 rounded-md text-xs border border-outline-light/30 dark:border-outline-dark/40 text-outline-light dark:text-outline-dark"
-                            title={technologies.slice(MAX_TECH).join(', ')}>
-                            +{extraTech}
-                        </li>
+                        <Tag as="li" variant="outline" title={technologies.slice(MAX_TECH).join(', ')}>+{extraTech}</Tag>
                     )}
                 </ul>
             )}
@@ -103,37 +96,10 @@ const hue = placeholderHue(group.key);
     {(demo || github) && (
         <div class="flex flex-row flex-wrap gap-2 justify-end items-center px-5 pb-5 pt-4 border-t border-outline-light/10 dark:border-outline-dark/10">
             {github && (
-                <a
-                    href={github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Ver código de ${title} (se abre en otra pestaña)`}
-                    title="Ver código"
-                    class="inline-flex items-center justify-center w-10 h-10 rounded-full
-                           text-secondary-light dark:text-secondary-dark
-                           bg-transparent border border-secondary-light/60 dark:border-secondary-dark/60
-                           hover:bg-secondary-light/15 hover:dark:bg-secondary-dark/15
-                           hover:border-secondary-light dark:hover:border-secondary-dark
-                           active:scale-95
-                           transition-all duration-200 ease-out">
-                    <Icon name="simple-icons:github" class="w-5 h-5" aria-hidden="true" />
-                </a>
+                <Button variant="tonal-outline" size="icon" href={github} external icon="simple-icons:github" label={`Ver código de ${title}`} />
             )}
             {demo && (
-                <a
-                    href={previewLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${demo.label}: ${title} (se abre en otra pestaña)`}
-                    title={demo.label}
-                    class="inline-flex items-center justify-center w-10 h-10 rounded-full
-                           text-secondaryContainer-light dark:text-secondaryContainer-dark
-                           bg-secondary-light dark:bg-secondary-dark
-                           hover:bg-secondary-light/90 hover:dark:bg-secondary-dark/90
-                           active:scale-95
-                           transition-all duration-200 ease-out">
-                    <Icon name={demo.icon} class="w-5 h-5" aria-hidden="true" />
-                </a>
+                <Button variant="tonal" size="icon" href={previewLink} external icon={demo.icon} label={`${demo.label}: ${title}`} />
             )}
         </div>
     )}

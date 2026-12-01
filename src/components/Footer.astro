@@ -1,6 +1,9 @@
 ---
 import { Icon } from 'astro-icon/components'
 import Title from './Title.astro'
+import Button from './ui/Button.astro'
+import Surface from './ui/Surface.astro'
+import IconLink from './ui/IconLink.astro'
 
 const year = new Date().getFullYear();
 const email = 'luis.gomez.veloz@gmail.com';
@@ -18,9 +21,7 @@ const links = [
     <div class="w-full max-w-5xl flex flex-col items-center gap-10">
         <Title label="Contacto" subtitle="Hablemos de tu proyecto." />
 
-        <div class="w-full max-w-3xl flex flex-col items-center gap-6 text-center p-8 md:p-12 rounded-3xl
-                    bg-surfaceContainer-light/50 dark:bg-surfaceContainer-dark/30
-                    border border-outline-light/20 dark:border-outline-dark/30">
+        <Surface radius="3xl" class="w-full max-w-3xl flex flex-col items-center gap-6 text-center p-8 md:p-12">
             <p class="inline-flex items-center gap-2 text-xs font-medium text-onSurface-light dark:text-onSurface-dark">
                 <span class="contact-dot" aria-hidden="true"></span>
                 Disponible para proyectos · Respondo en menos de 24 h
@@ -34,31 +35,8 @@ const links = [
             </p>
 
             <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center mt-2">
-                <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full
-                           text-white dark:text-[#0c1a33]
-                           bg-primary-light dark:bg-primary-dark
-                           hover:brightness-110 hover:scale-[1.03] active:scale-[0.98]
-                           transition-all duration-200 ease-out
-                           shadow-md shadow-primary-light/25 dark:shadow-primary-dark/20">
-                    <Icon name="simple-icons:whatsapp" class="w-[18px] h-[18px]" aria-hidden="true" />
-                    <span>Escribir por WhatsApp</span>
-                </a>
-                <a
-                    href={`mailto:${email}`}
-                    class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full
-                           text-primary-light dark:text-primary-dark
-                           border-2 border-primary-light/50 dark:border-primary-dark/50
-                           hover:bg-primary-light/10 dark:hover:bg-primary-dark/10
-                           hover:border-primary-light dark:hover:border-primary-dark
-                           hover:scale-[1.03] active:scale-[0.98]
-                           transition-all duration-200 ease-out">
-                    <Icon name="ph:envelope-simple" class="w-[18px] h-[18px]" aria-hidden="true" />
-                    <span>Enviar email</span>
-                </a>
+                <Button variant="push" href={whatsapp} external icon="simple-icons:whatsapp">Escribir por WhatsApp</Button>
+                <Button variant="outline" href={`mailto:${email}`} icon="ph:envelope-simple">Enviar email</Button>
             </div>
 
             <button
@@ -72,21 +50,12 @@ const links = [
                 <Icon name="ph:check-bold" class="w-4 h-4 hidden check-icon text-green-600 dark:text-green-400" aria-hidden="true" />
                 <span class="sr-only copy-label">Copiar email</span>
             </button>
-        </div>
+        </Surface>
 
         <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             {links.map((l) => (
                 <li>
-                    <a
-                        href={l.href}
-                        target={l.external ? '_blank' : undefined}
-                        rel={l.external ? 'noopener noreferrer' : undefined}
-                        download={l.download}
-                        class="inline-flex items-center gap-2 text-sm text-outline-light dark:text-outline-dark
-                               hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-200">
-                        <Icon name={l.icon} class="w-4 h-4" aria-hidden="true" />
-                        {l.label}
-                    </a>
+                    <IconLink href={l.href} icon={l.icon} external={l.external} download={l.download}>{l.label}</IconLink>
                 </li>
             ))}
         </ul>

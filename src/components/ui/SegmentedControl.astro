@@ -1,0 +1,453 @@
+---
+/**
+ * Control segmentado con una píldora que se desliza hasta la opción activa.
+ *
+ * Dos modos según los items:
+ *  - Con `href`: navegación (enlaces con aria-current="page").
+ *  - Sin `href`: botones de alternar (aria-pressed) identificados por `value`;
+ *    la página escucha `segment-change` y actualiza aria-pressed: la píldora se reubica sola.
+ *
+ * Con `search`, una lupa al inicio abre un buscador que crece desde ella y cubre
+ * las opciones. Eventos (en el contenedor raíz [data-segmented-root]):
+ *  - `segment-search`      → { query }  al escribir (con debounce) y al cerrar ('' ).
+ *  - `segment-search-set`  ← { query }  para abrirlo con un texto (p. ej. desde la URL).
+ * El chip muestra la opción activa salvo que sea `neutral` ("Todos"); su ✕ emite
+ * `segment-change` con el valor de la opción neutral.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+
+export interface SegmentItem {
+	label: string;
+	value?: string;
+	href?: string;
+	count?: number;
+	active?: boolean;
+	/** Opción "sin filtro" (p. ej. Todos): no se muestra como chip en la búsqueda. */
+	neutral?: boolean;
+}
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+	items: SegmentItem[];
+	ariaLabel: string;
+	/** Permite scroll horizontal cuando no caben (móvil). */
+	scrollable?: boolean;
+	class?: string;
+	size?: 'sm' | 'md';
+	/** Activa el buscador integrado. */
+	search?: { label: string; placeholder: string };
+}
+
+const { items, ariaLabel, scrollable = false, class: className, size = 'md', search, ...rest } = Astro.props;
+const hasActive = items.some((i) => i.active);
+const pad = size === 'sm' ? 'px-3.5 py-1 text-xs' : 'px-4 py-1.5 text-sm';
+const searchId = `segmented-search-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div data-segmented-root class:list={['segmented-root relative w-full', className]}>
+	<div class:list={[scrollable && 'segmented-scroll w-full overflow-x-auto overscroll-x-contain -mx-6 px-6 md:mx-0 md:px-0']}>
+		<div
+			data-segmented
+			role="group"
+			aria-label={ariaLabel}
+			class:list={[
+				'segmented relative gap-1 p-1 rounded-full',
+				'bg-surfaceContainer-light/70 dark:bg-surfaceContainer-dark/50',
+				'border border-outline-light/20 dark:border-outline-dark/30',
+				// `flex` (no inline-flex) para que mx-auto centre dentro del contenedor con scroll.
+				scrollable ? 'flex flex-nowrap w-max mx-auto' : 'inline-flex flex-wrap w-fit',
+			]}
+			{...rest}>
+			{search && (
+				<button
+					type="button"
+					class="segment-search-toggle relative z-[1] shrink-0 inline-flex items-center justify-center w-9 rounded-full cursor-pointer"
+					aria-label={`${search.label} (atajo: /)`}
+					aria-expanded="false"
+					aria-controls={searchId}
+					data-search-toggle>
+					<Icon name="ph:magnifying-glass-bold" class="w-4 h-4" aria-hidden="true" />
+				</button>
+			)}
+			<span class="segmented-indicator" aria-hidden="true"></span>
+			{items.map((item, i) => {
+				const active = item.active ?? (!hasActive && i === 0);
+				const cls = ['segment relative z-[1] shrink-0 inline-flex items-center gap-2 rounded-full font-medium whitespace-nowrap', pad];
+				const inner = (
+					<>
+						<span class="segment-label">{item.label}</span>
+						{item.count !== undefined && <span class="segment-count text-xs tabular-nums opacity-70">{item.count}</span>}
+					</>
+				);
+				return item.href ? (
+					<a href={item.href} class:list={cls} aria-current={active ? 'page' : undefined} data-segment>
+						{inner}
+					</a>
+				) : (
+					<button
+						type="button"
+						class:list={[cls, 'cursor-pointer']}
+						data-segment
+						data-value={item.value}
+						data-neutral={item.neutral ? '' : undefined}
+						aria-pressed={active ? 'true' : 'false'}>
+						{inner}
+					</button>
+				);
+			})}
+		</div>
+	</div>
+
+	{search && (
+		<div id={searchId} class="segmented-search" role="search" inert data-search-panel>
+			<Icon name="ph:magnifying-glass-bold" class="segmented-search-icon w-4 h-4 shrink-0" aria-hidden="true" />
+			<button type="button" class="segmented-search-chip" data-search-chip hidden>
+				<span data-search-chip-label></span>
+				<Icon name="ph:x-bold" class="w-3 h-3" aria-hidden="true" />
+				<span class="sr-only">(quitar filtro)</span>
+			</button>
+			<input
+				type="search"
+				class="segmented-search-input"
+				placeholder={search.placeholder}
+				aria-label={search.label}
+				autocomplete="off"
+				spellcheck="false"
+				enterkeyhint="search"
+				data-search-input />
+			<button type="button" class="segmented-search-close" aria-label="Cerrar búsqueda" data-search-close>
+				<Icon name="ph:x-bold" class="w-4 h-4" aria-hidden="true" />
+			</button>
+		</div>
+	)}
+</div>
+
+<script>
+	import { placeIndicator } from '../../lib/indicator';
+
+	const ACTIVE = '[aria-current="page"], [aria-pressed="true"]';
+
+	function place(group: HTMLElement, animate: boolean) {
+		const indicator = group.querySelector<HTMLElement>('.segmented-indicator');
+		if (!indicator) return;
+		placeIndicator(indicator, group.querySelector<HTMLElement>(`[data-segment]:is(${ACTIVE})`), { animate });
+	}
+
+	function initSearch(root: HTMLElement, group: HTMLElement) {
+		const toggle = group.querySelector<HTMLButtonElement>('[data-search-toggle]');
+		const panel = root.querySelector<HTMLElement>('[data-search-panel]');
+		const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+		const chip = root.querySelector<HTMLButtonElement>('[data-search-chip]');
+		const chipLabel = root.querySelector<HTMLElement>('[data-search-chip-label]');
+		const closeBtn = root.querySelector<HTMLButtonElement>('[data-search-close]');
+		const scroller = group.parentElement;
+		if (!toggle || !panel || !input || !chip || !chipLabel || !closeBtn) return;
+
+		const isOpen = () => root.classList.contains('is-search-open');
+		const emit = (query: string) => root.dispatchEvent(new CustomEvent('segment-search', { detail: { query }, bubbles: true }));
+
+		// El panel cubre la parte visible del control y arranca recortado sobre la lupa.
+		function layout() {
+			if (scroller) scroller.scrollLeft = 0;
+			const r = root.getBoundingClientRect();
+			const g = group.getBoundingClientRect();
+			const t = toggle!.getBoundingClientRect();
+			const left = Math.max(g.left, 12);
+			const right = Math.min(g.right, window.innerWidth - 12);
+			panel!.style.left = `${left - r.left}px`;
+			panel!.style.top = `${g.top - r.top}px`;
+			panel!.style.width = `${right - left}px`;
+			panel!.style.height = `${g.height}px`;
+			panel!.style.setProperty('--from-right', `${right - t.right + 4}px`);
+		}
+
+		function syncChip() {
+			const active = group.querySelector<HTMLElement>('[data-segment][aria-pressed="true"]');
+			const show = !!active && !active.hasAttribute('data-neutral');
+			chip!.hidden = !show;
+			if (show) chipLabel!.textContent = active!.querySelector('.segment-label')?.textContent ?? '';
+		}
+
+		function open(query = input!.value) {
+			layout();
+			syncChip();
+			input!.value = query;
+			panel!.inert = false;
+			// Un frame en estado inicial para que el recorte anime desde la lupa.
+			requestAnimationFrame(() => {
+				root.classList.add('is-search-open');
+				toggle!.setAttribute('aria-expanded', 'true');
+				input!.focus({ preventScroll: true });
+			});
+		}
+
+		function close() {
+			if (!isOpen()) return;
+			root.classList.remove('is-search-open');
+			toggle!.setAttribute('aria-expanded', 'false');
+			panel!.inert = true;
+			if (input!.value) {
+				input!.value = '';
+				emit('');
+			}
+			toggle!.focus({ preventScroll: true });
+		}
+
+		let timer = 0;
+		input.addEventListener('input', () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => emit(input.value), 120);
+		});
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				close();
+			}
+		});
+		toggle.addEventListener('click', () => open());
+		closeBtn.addEventListener('click', close);
+		chip.addEventListener('click', () => {
+			const neutral = group.querySelector<HTMLElement>('[data-segment][data-neutral]');
+			group.dispatchEvent(new CustomEvent('segment-change', { detail: { value: neutral?.dataset.value }, bubbles: true }));
+			input.focus();
+		});
+
+		// El chip refleja el filtro activo aunque cambie por otra vía.
+		new MutationObserver(syncChip).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+		window.addEventListener('resize', () => isOpen() && layout());
+
+		root.addEventListener('segment-search-set', (e) => {
+			const query = (e as CustomEvent<{ query: string }>).detail.query ?? '';
+			if (query) open(query);
+		});
+
+		// Atajo "/" (como en GitHub o YouTube), salvo que ya se esté escribiendo.
+		if (!document.documentElement.dataset.segmentedSlash) {
+			document.documentElement.dataset.segmentedSlash = '1';
+			document.addEventListener('keydown', (e) => {
+				if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+				const el = document.activeElement as HTMLElement | null;
+				if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+				const btn = document.querySelector<HTMLButtonElement>('[data-search-toggle][aria-expanded="false"]');
+				if (!btn) return;
+				e.preventDefault();
+				btn.click();
+			});
+		}
+	}
+
+	function initSegmented() {
+		document.querySelectorAll<HTMLElement>('[data-segmented]').forEach((group) => {
+			if (group.dataset.segmentedBound) return;
+			group.dataset.segmentedBound = '1';
+			const root = group.closest<HTMLElement>('[data-segmented-root]');
+
+			place(group, false);
+
+			// Cualquier cambio de aria-pressed / aria-current mueve la píldora.
+			new MutationObserver(() => place(group, true)).observe(group, {
+				subtree: true,
+				attributes: true,
+				attributeFilter: ['aria-pressed', 'aria-current'],
+			});
+			// Fuentes que cargan tarde o cambios de tamaño: recolocar sin animar.
+			new ResizeObserver(() => place(group, false)).observe(group);
+
+			group.querySelectorAll<HTMLElement>('[data-segment]').forEach((seg) => {
+				seg.addEventListener('click', () => {
+					if (seg instanceof HTMLAnchorElement) {
+						// Navegación: la píldora se desliza mientras carga la otra página.
+						group.querySelectorAll('[aria-current]').forEach((el) => el.removeAttribute('aria-current'));
+						seg.setAttribute('aria-current', 'page');
+						return;
+					}
+					group.dispatchEvent(new CustomEvent('segment-change', { detail: { value: seg.dataset.value }, bubbles: true }));
+				});
+			});
+
+			if (root) initSearch(root, group);
+		});
+	}
+
+	document.addEventListener('astro:page-load', initSegmented);
+</script>
+
+<style>
+	.segmented-scroll {
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.segmented-scroll::-webkit-scrollbar {
+		display: none;
+	}
+
+	.segmented-indicator {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 0;
+		opacity: 0;
+		border-radius: 9999px;
+		background: #565f71;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08);
+		pointer-events: none;
+		transition:
+			transform 420ms cubic-bezier(0.34, 1.36, 0.64, 1),
+			width 420ms cubic-bezier(0.34, 1.36, 0.64, 1),
+			height 300ms ease;
+	}
+	:global(html.dark) .segmented-indicator {
+		background: #bec6dc;
+	}
+
+	.segment,
+	.segment-search-toggle {
+		color: #74777f;
+		transition: color 200ms ease, opacity 200ms ease;
+	}
+	:global(html.dark) :is(.segment, .segment-search-toggle) {
+		color: #8e9099;
+	}
+	:is(.segment, .segment-search-toggle):hover {
+		color: #191c20;
+	}
+	:global(html.dark) :is(.segment, .segment-search-toggle):hover {
+		color: #e2e2e9;
+	}
+	.segment:is([aria-current='page'], [aria-pressed='true']) {
+		color: #dae2f9;
+	}
+	:global(html.dark) .segment:is([aria-current='page'], [aria-pressed='true']) {
+		color: #3e4759;
+	}
+	:is(.segment, .segment-search-toggle, .segmented-search button):focus-visible {
+		outline: 2px solid #415f91;
+		outline-offset: 2px;
+	}
+	:global(html.dark) :is(.segment, .segment-search-toggle, .segmented-search button):focus-visible {
+		outline-color: #aac7ff;
+	}
+
+	/* ---------- Buscador ---------- */
+	.segment-search-toggle {
+		align-self: stretch;
+	}
+
+	/* Las opciones se desvanecen mientras el buscador está abierto. */
+	.segmented-root:global(.is-search-open) :is(.segment, .segmented-indicator, .segment-search-toggle) {
+		opacity: 0 !important;
+		pointer-events: none;
+	}
+
+	.segmented-search {
+		position: absolute;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0 0.3rem 0 0.95rem;
+		border-radius: 9999px;
+		background: #ededf4;
+		border: 1px solid rgb(116 119 127 / 0.25);
+		color: #191c20;
+		/* Cerrado: recortado al tamaño de la lupa. */
+		clip-path: inset(0 var(--from-right, 100%) 0 0 round 9999px);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			clip-path 480ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms ease;
+	}
+	:global(html.dark) .segmented-search {
+		background: #282c35;
+		border-color: rgb(142 144 153 / 0.35);
+		color: #e2e2e9;
+	}
+	.segmented-root:global(.is-search-open) .segmented-search {
+		clip-path: inset(0 0 0 0 round 9999px);
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.segmented-search-icon {
+		color: #415f91;
+	}
+	:global(html.dark) .segmented-search-icon {
+		color: #aac7ff;
+	}
+
+	.segmented-search-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		flex-shrink: 0;
+		padding: 0.2rem 0.55rem;
+		border-radius: 9999px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		white-space: nowrap;
+		background: #565f71;
+		color: #dae2f9;
+		cursor: pointer;
+		transition: filter 150ms ease;
+	}
+	.segmented-search-chip:hover {
+		filter: brightness(1.1);
+	}
+	.segmented-search-chip[hidden] {
+		display: none;
+	}
+	:global(html.dark) .segmented-search-chip {
+		background: #bec6dc;
+		color: #3e4759;
+	}
+
+	.segmented-search-input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		border: 0;
+		padding: 0;
+		background: transparent;
+		color: inherit;
+		font-size: 0.875rem;
+		outline: none;
+		box-shadow: none !important; /* anula el anillo de foco de Flowbite */
+	}
+	.segmented-search-input::placeholder {
+		color: #74777f;
+	}
+	:global(html.dark) .segmented-search-input::placeholder {
+		color: #8e9099;
+	}
+	.segmented-search-input::-webkit-search-cancel-button {
+		display: none;
+	}
+
+	.segmented-search-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 9999px;
+		color: #74777f;
+		cursor: pointer;
+		transition: background-color 150ms ease, color 150ms ease;
+	}
+	.segmented-search-close:hover {
+		background: rgb(116 119 127 / 0.15);
+		color: #191c20;
+	}
+	:global(html.dark) .segmented-search-close:hover {
+		color: #e2e2e9;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.segmented-indicator,
+		.segmented-search {
+			transition: none !important;
+		}
+	}
+</style>

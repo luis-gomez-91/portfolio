@@ -11,16 +11,16 @@ const mobileLinks = [
                 icon: 'ph:house',
     },
     {
-        href: '/projects',
-        label: 'Proyectos',
-        dataNav: 'projects',
-                icon: 'ph:squares-four',
-    },
-    {
         href: '/#about-me',
         label: 'Acerca de mí',
         dataNav: 'about',
-                icon: 'ph:user',
+        icon: 'ph:user',
+    },
+    {
+        href: '/projects',
+        label: 'Proyectos',
+        dataNav: 'projects',
+        icon: 'ph:squares-four',
     },
     {
         href: '/#skills',
@@ -39,7 +39,7 @@ const mobileLinks = [
 
 <nav class="site-nav fixed top-0 inset-x-0 z-50 flex justify-center px-4 md:px-6" aria-label="Principal">
     <div
-        class="nav-shell mt-3 flex w-full max-w-6xl items-center justify-between gap-4 rounded-2xl
+        class="nav-shell relative mt-3 flex w-full max-w-6xl items-center justify-between gap-4 rounded-2xl
                bg-surface-light/80 dark:bg-surface-dark/80
                border border-outline-light/10 dark:border-outline-dark/10
                shadow-md backdrop-blur px-4 py-2 md:px-6 md:py-3">
@@ -67,10 +67,12 @@ const mobileLinks = [
         <!-- Links desktop -->
         <div
             id="nav-links"
-            class="hidden md:flex items-center gap-1 transition-all duration-300 ease-in-out">
+            class="relative hidden md:flex items-center gap-1 transition-all duration-300 ease-in-out">
+            <span class="nav-hover" aria-hidden="true"></span>
+            <span class="nav-underline" aria-hidden="true"></span>
             <NavItem html="Inicio" href="/" dataNav="inicio" />
-            <NavItem html="Proyectos" href="/projects" dataNav="projects" />
             <NavItem html="Acerca de mí" href="/#about-me" dataNav="about" />
+            <NavItem html="Proyectos" href="/projects" dataNav="projects" />
             <NavItem html="Habilidades" href="/#skills" dataNav="skills" />
             <NavItem html="Contactos" href="#contacts" dataNav="contacts" />
         </div>
@@ -145,49 +147,117 @@ const mobileLinks = [
 </div>
 
 <script>
-    function updateNavActive() {
-        const path = window.location.pathname;
-        const hash = window.location.hash || '';
-        let active = 'inicio';
+    import { placeIndicator } from '../lib/indicator';
 
-        if (path !== '/' && path !== '') {
-            active = 'projects';
-        } else if (hash === '#about-me') {
-            active = 'about';
-        } else if (hash === '#skills' || hash === '#soft-skills') {
-            active = 'skills';
-        } else if (hash === '#contacts') {
-            active = 'contacts';
-        } else if (hash === '#projects') {
-            active = 'projects';
-        }
+    /* ---------- Enlace activo ----------
+       Se decide por la sección visible (scroll-spy), no solo por el clic o el hash. */
 
-        document.querySelectorAll('.nav-link').forEach((link) => {
-            const isActive = link.getAttribute('data-nav') === active;
-            link.classList.toggle('nav-active', isActive);
-        });
+    // Sección → clave del nav. El orden importa: gana la última que pasó la línea de lectura.
+    const SECTIONS: [string, string][] = [
+        ['#about-me', 'about'],
+        ['#projects', 'projects'],
+        ['#skills', 'skills'],
+        ['#soft-skills', 'skills'],
+        ['#contacts', 'contacts'],
+    ];
+    const UNDERLINE_INSET = 9; // px recortados a cada lado del subrayado
+
+    let current = '';
+    let lockedUntil = 0; // durante el scroll suave tras un clic, el spy no decide
+
+    function moveUnderline(animate = true) {
+        const bar = document.getElementById('nav-links');
+        const underline = bar?.querySelector<HTMLElement>('.nav-underline');
+        if (!bar || !underline) return;
+        const link = bar.querySelector<HTMLElement>('.nav-link.nav-active');
+        // Oculto (md:hidden) no tiene medidas: no hay nada que posicionar.
+        if (!bar.offsetWidth) return;
+        placeIndicator(underline, link, { animate, insetX: UNDERLINE_INSET, horizontalOnly: true });
     }
 
-    function setNavActiveByKey(key) {
-        if (!key) return;
+    function setActive(key: string, animate = true) {
+        if (!key || key === current) return;
+        current = key;
         document.querySelectorAll('.nav-link').forEach((link) => {
             link.classList.toggle('nav-active', link.getAttribute('data-nav') === key);
         });
+        moveUnderline(animate);
     }
 
-    // Feedback inmediato al clic (View Transitions / smooth-scroll no siempre actualizan a tiempo)
-    document.addEventListener('click', (e) => {
-        const el = e.target instanceof Element ? e.target : null;
-        const link = el?.closest('.nav-link');
-        if (!link) return;
-        setNavActiveByKey(link.getAttribute('data-nav'));
-    });
+    function keyFromScroll(): string {
+        const base = window.location.pathname === '/' ? 'inicio' : 'projects';
+        // Al final de la página, el contacto siempre gana (puede no llegar a la línea).
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+            return document.querySelector('#contacts') ? 'contacts' : base;
+        }
+        const line = window.innerHeight * 0.4;
+        let key = base;
+        for (const [sel, k] of SECTIONS) {
+            const el = document.querySelector(sel);
+            if (el && el.getBoundingClientRect().top <= line) key = k;
+        }
+        return key;
+    }
 
-    // Con View Transitions hay que re-sincronizar en cada navegación, no solo en DOMContentLoaded
-    document.addEventListener('astro:page-load', updateNavActive);
-    document.addEventListener('astro:after-swap', updateNavActive);
-    window.addEventListener('hashchange', updateNavActive);
-    window.addEventListener('popstate', updateNavActive);
+    let frame = 0;
+    function onScroll() {
+        if (frame || performance.now() < lockedUntil) return;
+        frame = requestAnimationFrame(() => {
+            frame = 0;
+            setActive(keyFromScroll());
+        });
+    }
+
+    // Clic: feedback inmediato y el spy espera a que termine el scroll suave.
+    document.addEventListener('click', (e) => {
+        const link = e.target instanceof Element ? e.target.closest('.nav-link') : null;
+        const key = link?.getAttribute('data-nav');
+        if (!key) return;
+        setActive(key);
+        lockedUntil = performance.now() + 1200;
+    });
+    window.addEventListener('scrollend', () => {
+        if (performance.now() < lockedUntil) lockedUntil = 0;
+        onScroll();
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* ---------- Pastilla de hover que sigue al cursor (desktop) ---------- */
+    function bindHover() {
+        const bar = document.getElementById('nav-links');
+        const pill = bar?.querySelector<HTMLElement>('.nav-hover');
+        if (!bar || !pill || bar.dataset.hoverBound) return;
+        bar.dataset.hoverBound = '1';
+
+        let visible = false;
+        bar.querySelectorAll<HTMLElement>('.nav-link').forEach((link) => {
+            const show = () => {
+                // Si la pastilla estaba oculta, aparece en su sitio en vez de "volar" desde el anterior.
+                placeIndicator(pill, link, { animate: visible });
+                visible = true;
+            };
+            link.addEventListener('pointerenter', show);
+            link.addEventListener('focus', show);
+        });
+        const hide = () => {
+            pill.style.opacity = '0';
+            visible = false;
+        };
+        bar.addEventListener('pointerleave', hide);
+        bar.addEventListener('focusout', (e) => {
+            if (!bar.contains(e.relatedTarget as Node | null)) hide();
+        });
+
+        // Fuentes tardías o el nav compactándose: recolocar sin animar.
+        new ResizeObserver(() => moveUnderline(false)).observe(bar);
+    }
+
+    // El header persiste entre páginas (transition:persist): re-sincronizar en cada navegación.
+    document.addEventListener('astro:page-load', () => {
+        bindHover();
+        current = '';
+        setActive(keyFromScroll(), false);
+    });
 
     document.addEventListener('astro:page-load', () => {
         const menuToggle = document.getElementById('menu-toggle');
@@ -523,7 +593,11 @@ const mobileLinks = [
         box-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
     }
 
-    /* Desktop: activo con peso + subrayado, sin pastilla tipo select */
+    /* Desktop: activo con peso + subrayado que se desliza; pastilla tenue solo en hover. */
+    :global(#nav-links .nav-link) {
+        z-index: 1;
+    }
+
     :global(#nav-links .nav-link.nav-active) {
         color: #191c20;
         font-weight: 600;
@@ -533,18 +607,46 @@ const mobileLinks = [
         color: #e2e2e9;
     }
 
-    :global(#nav-links .nav-link.nav-active)::after {
-        content: '';
+    .nav-underline,
+    .nav-hover {
         position: absolute;
-        left: 0.55rem;
-        right: 0.55rem;
+        left: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .nav-underline {
         bottom: 0.15rem;
         height: 1.5px;
         border-radius: 1px;
         background-color: #415f91;
+        transition:
+            transform 450ms cubic-bezier(0.34, 1.3, 0.64, 1),
+            width 450ms cubic-bezier(0.34, 1.3, 0.64, 1);
     }
 
-    :global(html.dark #nav-links .nav-link.nav-active)::after {
+    :global(html.dark) .nav-underline {
         background-color: #aac7ff;
+    }
+
+    .nav-hover {
+        top: 0;
+        border-radius: 0.6rem;
+        background-color: rgba(218, 226, 249, 0.55);
+        transition:
+            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 200ms ease;
+    }
+
+    :global(html.dark) .nav-hover {
+        background-color: rgba(62, 71, 89, 0.55);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-underline,
+        .nav-hover {
+            transition: opacity 150ms ease !important;
+        }
     }
 </style>

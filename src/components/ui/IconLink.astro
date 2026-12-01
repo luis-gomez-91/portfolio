@@ -1,0 +1,34 @@
+---
+/**
+ * Enlace secundario con ícono + texto (redes, CV). Mismo tamaño y peso para
+ * todos, para que ninguno pese más que otro en una fila.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+	href: string;
+	/** Nombre Iconify. */
+	icon: string;
+	/** Abre en otra pestaña y lo anuncia a lectores de pantalla. */
+	external?: boolean;
+	class?: string;
+}
+
+const { href, icon, external = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+	href={href}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+	{...rest}
+	class:list={[
+		'inline-flex items-center gap-2 text-sm text-outline-light dark:text-outline-dark',
+		'hover:text-primary-light dark:hover:text-primary-dark transition-colors duration-200',
+		className,
+	]}>
+	<Icon name={icon} class="w-4 h-4 shrink-0" aria-hidden="true" />
+	<span><slot /></span>
+	{external && <span class="sr-only">(se abre en otra pestaña)</span>}
+</a>

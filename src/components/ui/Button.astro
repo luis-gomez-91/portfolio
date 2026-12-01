@@ -1,0 +1,185 @@
+---
+/**
+ * Botón / enlace con los estilos del sitio.
+ *
+ * variant:
+ *  - push:          botón 3D que se hunde al presionar (acción principal, úsalo con moderación).
+ *  - primary:       relleno con el color primario.
+ *  - outline:       borde primario, fondo transparente.
+ *  - tonal:         relleno secundario (acciones en tarjetas).
+ *  - tonal-outline: borde secundario.
+ * size: lg (CTA), md (acciones), icon (solo ícono: requiere `label`).
+ *
+ * Con `href` se renderiza <a>; sin `href`, <button type="button">.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'push' | 'primary' | 'outline' | 'tonal' | 'tonal-outline';
+type Size = 'lg' | 'md' | 'icon';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+	variant?: Variant;
+	size?: Size;
+	href?: string;
+	/** Nombre Iconify. */
+	icon?: string;
+	iconPosition?: 'start' | 'end';
+	/** Abre en otra pestaña y lo anuncia a lectores de pantalla. */
+	external?: boolean;
+	/** Texto accesible (obligatorio con size="icon"). */
+	label?: string;
+	class?: string;
+}
+
+const {
+	variant = 'primary',
+	size = 'lg',
+	href,
+	icon,
+	iconPosition = 'start',
+	external = false,
+	label,
+	class: className,
+	...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const isIcon = size === 'icon';
+
+const sizes: Record<Size, string> = {
+	lg: 'gap-2 h-[52px] px-6 text-base',
+	md: 'gap-2 h-11 px-5 text-sm',
+	icon: 'w-10 h-10',
+};
+const iconSize = size === 'icon' ? 'w-5 h-5' : 'w-[18px] h-[18px]';
+
+const variants: Record<Exclude<Variant, 'push'>, string> = {
+	primary: `text-white dark:text-[#0c1a33] bg-primary-light dark:bg-primary-dark
+	          hover:brightness-110 shadow-md shadow-primary-light/25 dark:shadow-primary-dark/20`,
+	outline: `text-primary-light dark:text-primary-dark border-2 border-primary-light/50 dark:border-primary-dark/50
+	          hover:bg-primary-light/10 dark:hover:bg-primary-dark/10 hover:border-primary-light dark:hover:border-primary-dark`,
+	tonal: `text-secondaryContainer-light dark:text-secondaryContainer-dark bg-secondary-light dark:bg-secondary-dark
+	        hover:bg-secondary-light/90 hover:dark:bg-secondary-dark/90`,
+	'tonal-outline': `text-secondary-light dark:text-secondary-dark border border-secondary-light/60 dark:border-secondary-dark/60
+	                  hover:bg-secondary-light/15 hover:dark:bg-secondary-dark/15 hover:border-secondary-light hover:dark:border-secondary-dark`,
+};
+// Los CTA grandes crecen un poco; los de tarjeta solo se hunden al presionar.
+const motion = size === 'lg' ? 'hover:scale-[1.03] active:scale-[0.98]' : 'active:scale-95';
+
+const linkAttrs = href
+	? { href, ...(external && { target: '_blank', rel: 'noopener noreferrer' }) }
+	: { type: 'button' };
+const a11y = {
+	'aria-label': label ? `${label}${external ? ' (se abre en otra pestaña)' : ''}` : undefined,
+	title: isIcon ? label : undefined,
+};
+const startIcon = icon && iconPosition === 'start';
+const endIcon = icon && iconPosition === 'end';
+const srExternal = external && !label;
+---
+
+{variant === 'push' ? (
+	<Tag {...linkAttrs} {...a11y} {...rest} class:list={['btn-push', className]}>
+		<span class="btn-push-shadow" aria-hidden="true"></span>
+		<span class="btn-push-edge" aria-hidden="true"></span>
+		<span class:list={['btn-push-front w-full font-medium text-white dark:text-[#0c1a33]', sizes[size]]}>
+			{startIcon && <Icon name={icon!} class={iconSize} aria-hidden="true" />}
+			{!isIcon && <span><slot /></span>}
+			{endIcon && <Icon name={icon!} class={iconSize} aria-hidden="true" />}
+			{srExternal && <span class="sr-only">(se abre en otra pestaña)</span>}
+		</span>
+	</Tag>
+) : (
+	<Tag
+		{...linkAttrs}
+		{...a11y}
+		{...rest}
+		class:list={[
+			'inline-flex items-center justify-center rounded-full font-medium transition-all duration-200 ease-out',
+			sizes[size],
+			variants[variant],
+			motion,
+			className,
+		]}>
+		{startIcon && <Icon name={icon!} class={iconSize} aria-hidden="true" />}
+		{!isIcon && <span><slot /></span>}
+		{endIcon && <Icon name={icon!} class={iconSize} aria-hidden="true" />}
+		{srExternal && <span class="sr-only">(se abre en otra pestaña)</span>}
+	</Tag>
+)}
+
+<style>
+	/* Botón 3D: sombra, canto y cara frontal. El color sale de --btn. */
+	.btn-push {
+		--btn: #415f91;
+		position: relative;
+		/* La cara se eleva 4px sobre el canto: bajamos el conjunto para que
+		   quede alineada con botones vecinos de la misma altura. */
+		top: 4px;
+		display: inline-block;
+		border-radius: 9999px;
+		outline-offset: 6px;
+		-webkit-tap-highlight-color: transparent;
+	}
+	:global(html.dark) .btn-push {
+		--btn: #aac7ff;
+	}
+	.btn-push-shadow,
+	.btn-push-edge {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+	.btn-push-shadow {
+		background: rgb(0 0 0 / 0.22);
+		filter: blur(4px);
+		transform: translateY(2px);
+		transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+	}
+	.btn-push-edge {
+		background: linear-gradient(
+			to left,
+			color-mix(in srgb, var(--btn) 55%, black) 0%,
+			color-mix(in srgb, var(--btn) 75%, black) 8%,
+			color-mix(in srgb, var(--btn) 75%, black) 92%,
+			color-mix(in srgb, var(--btn) 55%, black) 100%
+		);
+	}
+	.btn-push-front {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: inherit;
+		background: var(--btn);
+		transform: translateY(-4px);
+		transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1), filter 250ms;
+		will-change: transform;
+	}
+	.btn-push:hover .btn-push-front {
+		transform: translateY(-6px);
+		transition-duration: 250ms;
+		transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1.5);
+		filter: brightness(110%);
+	}
+	.btn-push:hover .btn-push-shadow {
+		transform: translateY(4px);
+		transition-duration: 250ms;
+		transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1.5);
+	}
+	.btn-push:active .btn-push-front {
+		transform: translateY(-1px);
+		transition-duration: 34ms;
+	}
+	.btn-push:active .btn-push-shadow {
+		transform: translateY(1px);
+		transition-duration: 34ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.btn-push-front,
+		.btn-push-shadow {
+			transition: none;
+		}
+	}
+</style>
